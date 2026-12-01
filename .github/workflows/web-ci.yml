@@ -1,0 +1,32 @@
+name: web-ci
+
+on:
+  push:
+    paths:
+      - 'web/**'
+      - '.github/workflows/web-ci.yml'
+  pull_request:
+    paths:
+      - 'web/**'
+      - '.github/workflows/web-ci.yml'
+  workflow_dispatch:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    env:
+      NODE_OPTIONS: --openssl-legacy-provider
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '16'
+      - name: Install
+        working-directory: web
+        run: npm install --no-audit --no-fund
+      - name: Lint and unit tests
+        working-directory: web
+        run: npm run test:ci
+      - name: Build
+        working-directory: web
+        run: npm run build:prod
