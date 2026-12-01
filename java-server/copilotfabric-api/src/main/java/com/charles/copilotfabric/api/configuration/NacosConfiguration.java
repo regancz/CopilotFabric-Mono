@@ -4,11 +4,14 @@ import com.alibaba.nacos.api.NacosFactory;
 import com.alibaba.nacos.api.PropertyKeyConst;
 import com.alibaba.nacos.api.config.ConfigService;
 import com.alibaba.nacos.api.exception.NacosException;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
 import java.util.Properties;
 
 /**
+ * Shared Nacos connection settings, externalized to application.properties.
+ *
  * @author charles
  * @date 2024/1/24 20:31
  */
@@ -24,12 +27,12 @@ public class NacosConfiguration {
         this.configService = configService;
     }
 
-    public NacosConfiguration() {
+    public NacosConfiguration(@Value("${copilotfabric.nacos.server-addr}") String serverAddr,
+                              @Value("${copilotfabric.nacos.namespace}") String namespace) {
         try {
-            String serverAddr = "<lab-host-a>:8848";
             Properties properties = new Properties();
             properties.put(PropertyKeyConst.SERVER_ADDR, serverAddr);
-            properties.put(PropertyKeyConst.NAMESPACE, "d8eedad9-8853-419e-8dbc-ef064baf24f5");
+            properties.put(PropertyKeyConst.NAMESPACE, namespace);
             this.configService = NacosFactory.createConfigService(properties);
         } catch (NacosException e) {
             // TODO Auto-generated catch block
