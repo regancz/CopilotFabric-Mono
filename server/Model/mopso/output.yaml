@@ -1,0 +1,17 @@
+General_Authentication_TimeWindow: 29.0
+General_Keepalive_ServerInterval: 17.0
+Orderer_BatchSize_AbsoluteMaxBytes: 76.0
+Orderer_BatchSize_MaxMessageCount: 62.0
+Orderer_BatchSize_PreferredMaxBytes: 40.0
+peer_deliveryclient_connTimeout: 5.0
+peer_deliveryclient_reConnectBackoffThreshold: 28.0
+peer_discovery_authCacheMaxSize: 96.0
+peer_discovery_authCachePurgeRetentionRatio: 2.0
+peer_gossip_aliveTimeInterval: 58.0
+peer_gossip_dialTimeout: 76.0
+peer_gossip_election_leaderElectionDuration: 73.0
+peer_gossip_maxBlockCountToStore: 46.0
+peer_gossip_publishCertPeriod: 59.0
+peer_gossip_requestStateInfoInterval: 66.0
+peer_keepalive_client_timeout: 6.0
+peer_keepalive_minInterval: 93.0

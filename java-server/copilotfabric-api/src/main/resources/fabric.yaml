@@ -1,0 +1,4 @@
+Fabric:
+  - certificatePath: <crypto-material-path>
+  - networkConfigPath: src/main/resources/connection.json
+  - privateKeyPath: <crypto-material-path>

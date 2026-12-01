@@ -1,0 +1,285 @@
+Parameters:
+  Orderer:
+    General_Authentication_TimeWindow:
+      lower: 60s
+      upper: 300s
+      step: 30
+    General_Cluster_SendBufferSize:
+      lower: 5m
+      upper: 30m
+      step: 5
+    General_Keepalive_ServerInterval:
+      lower: 60s
+      upper: 300s
+      step: 60
+    General_Keepalive_ServerMinInterval:
+      lower: 7200s
+      upper: 14400s
+      step: 3600
+    General_Keepalive_ServerTimeout:
+      lower: 20s
+      upper: 60s
+      step: 10
+    Metrics_Statsd_WriteInterval:
+      lower: 10s
+      upper: 60s
+      step: 10
+  Configtx:
+    Orderer_BatchTimeout:
+      lower: 1s
+      upper: 5s
+      step: 1
+    Orderer_BatchSize_MaxMessageCount:
+      lower: 10
+      upper: 1000
+      step: 10
+    Orderer_BatchSize_AbsoluteMaxBytes:
+      lower: 50MB
+      upper: 100MB
+      step: 10
+    Orderer_BatchSize_PreferredMaxBytes:
+      lower: 1MB
+      upper: 100MB
+      step: 1
+  BftConfigtx:
+    Profiles_ChannelUsingBFT_Orderer_SmartBFT_RequestBatchMaxCount:
+      lower: 50
+      upper: 200
+      step: 10
+    Profiles_ChannelUsingBFT_Orderer_SmartBFT_RequestBatchMaxInterval:
+      lower: 10ms
+      upper: 100ms
+      step: 10
+    Profiles_ChannelUsingBFT_Orderer_SmartBFT_RequestForwardTimeout:
+      lower: 1s
+      upper: 5s
+      step: 1
+    Profiles_ChannelUsingBFT_Orderer_SmartBFT_RequestComplainTimeout:
+      lower: 10s
+      upper: 60s
+      step: 10
+    Profiles_ChannelUsingBFT_Orderer_SmartBFT_RequestAutoRemoveTimeout:
+      lower: 1m0s
+      upper: 5m0s
+      step: 1
+    Profiles_ChannelUsingBFT_Orderer_SmartBFT_ViewChangeResendInterval:
+      lower: 1s
+      upper: 10s
+      step: 1
+    Profiles_ChannelUsingBFT_Orderer_SmartBFT_ViewChangeTimeout:
+      lower: 10s
+      upper: 60s
+      step: 10
+    Profiles_ChannelUsingBFT_Orderer_SmartBFT_LeaderHeartbeatTimeout:
+      lower: 30s
+      upper: 120s
+      step: 30
+    Profiles_ChannelUsingBFT_Orderer_SmartBFT_CollectTimeout:
+      lower: 500ms
+      upper: 3000ms
+      step: 500
+    Profiles_ChannelUsingBFT_Orderer_SmartBFT_IncomingMessageBufferSize:
+      lower: 5242880
+      upper: 15728640
+      step: 5242880
+    Profiles_ChannelUsingBFT_Orderer_SmartBFT_RequestPoolSize:
+      lower: 100
+      upper: 300
+      step: 50
+    Profiles_ChannelUsingBFT_Orderer_SmartBFT_LeaderHeartbeatCount:
+      lower: 50000
+      upper: 150000
+      step: 50000
+  Peer:
+    peer_keepalive_minInterval:
+      lower: 3600s   
+      upper: 14400s  
+      step: 3600    
+    peer_keepalive_client_interval:
+      lower: 10s     
+      upper: 30s     
+      step: 5       
+    peer_keepalive_client_timeout:
+      lower: 30s     
+      upper: 120s    
+      step: 10      
+    peer_keepalive_deliveryClient_interval:
+      lower: 30s     
+      upper: 90s     
+      step: 10      
+    peer_keepalive_deliveryClient_timeout:
+      lower: 10s     
+      upper: 30s     
+      step: 5       
+    peer_gossip_membershipTrackerInterval:
+      lower: 1s      
+      upper: 10s     
+      step: 1       
+    peer_gossip_maxBlockCountToStore:
+      lower: 5   
+      upper: 20  
+      step: 5    
+    peer_gossip_maxPropagationBurstLatency:
+      lower: 1ms   
+      upper: 50ms  
+      step: 10    
+    peer_gossip_maxPropagationBurstSize:
+      lower: 5   
+      upper: 20  
+      step: 5    
+    peer_gossip_propagateIterations:
+      lower: 1   
+      upper: 5   
+      step: 1    
+    peer_gossip_propagatePeerNum:
+      lower: 1   
+      upper: 5   
+      step: 1    
+    peer_gossip_pullInterval:
+      lower: 1s    
+      upper: 10s   
+      step: 2     
+    peer_gossip_pullPeerNum:
+      lower: 1     
+      upper: 5     
+      step: 1      
+    peer_gossip_requestStateInfoInterval:
+      lower: 1s    
+      upper: 10s   
+      step: 2     
+    peer_gossip_publishStateInfoInterval:
+      lower: 1s    
+      upper: 10s   
+      step: 2     
+    peer_gossip_publishCertPeriod:
+      lower: 5s    
+      upper: 30s   
+      step: 10     
+    peer_gossip_dialTimeout:
+      lower: 1s    
+      upper: 10s   
+      step: 2     
+    peer_gossip_connTimeout:
+      lower: 1s    
+      upper: 10s   
+      step: 2     
+    peer_gossip_recvBuffSize:
+      lower: 10    
+      upper: 100   
+      step: 20     
+    peer_gossip_sendBuffSize:
+      lower: 100   
+      upper: 500   
+      step: 100     
+    peer_gossip_digestWaitTime:
+      lower: 500ms   
+      upper: 2000ms      
+      step: 500    
+    peer_gossip_requestWaitTime:
+      lower: 1000ms  
+      upper: 3000ms      
+      step: 1000    
+    peer_gossip_responseWaitTime:
+      lower: 1s    
+      upper: 5s    
+      step: 1     
+    peer_gossip_aliveTimeInterval:
+      lower: 1s    
+      upper: 10s   
+      step: 2     
+    peer_gossip_aliveExpirationTimeout:
+      lower: 10s   
+      upper: 30s   
+      step: 10     
+    peer_gossip_reconnectInterval:
+      lower: 10s   
+      upper: 60s   
+      step: 10    
+    peer_gossip_election_startupGracePeriod:
+      lower: 10s   
+      upper: 30s   
+      step: 10     
+    peer_gossip_election_membershipSampleInterval:
+      lower: 500ms  
+      upper: 2000ms     
+      step: 500   
+    peer_gossip_election_leaderAliveThreshold:
+      lower: 5s    
+      upper: 15s   
+      step: 5     
+    peer_gossip_election_leaderElectionDuration:
+      lower: 2s    
+      upper: 8s    
+      step: 2     
+    peer_gossip_pvtData_pullRetryThreshold:
+      lower: 30s   
+      upper: 120s  
+      step: 10    
+    peer_gossip_pvtData_transientstoreMaxBlockRetention:
+      lower: 500   
+      upper: 2000  
+      step: 100    
+    peer_gossip_pvtData_pushAckTimeout:
+      lower: 1s    
+      upper: 5s    
+      step: 1     
+    peer_gossip_pvtData_btlPullMargin:
+      lower: 5     
+      upper: 15    
+      step: 1      
+    peer_gossip_pvtData_reconcileBatchSize:
+      lower: 5     
+      upper: 15    
+      step: 1      
+    peer_gossip_pvtData_reconcileSleepInterval:
+      lower: 30s   
+      upper: 120s  
+      step: 10    
+    peer_gossip_state_checkInterval:
+      lower: 5s      
+      upper: 30s     
+      step: 5       
+    peer_gossip_state_responseTimeout:
+      lower: 1s      
+      upper: 5s      
+      step: 1       
+    peer_gossip_state_batchSize:
+      lower: 5       
+      upper: 20      
+      step: 5        
+    peer_gossip_state_blockBufferSize:
+      lower: 10      
+      upper: 30      
+      step: 5        
+    peer_gossip_state_maxRetries:
+      lower: 1       
+      upper: 5       
+      step: 1        
+    peer_authentication_timewindow:
+      lower: 5m     
+      upper: 30m    
+      step: 5      
+    peer_client_connTimeout:
+      lower: 1s    
+      upper: 5s    
+      step: 1     
+    peer_deliveryclient_reconnectTotalTimeThreshold:
+      lower: 1800s   
+      upper: 7200s   
+      step: 300     
+    peer_deliveryclient_connTimeout:
+      lower: 1s      
+      upper: 5s      
+      step: 1       
+    peer_deliveryclient_reConnectBackoffThreshold:
+      lower: 1800s   
+      upper: 7200s   
+      step: 300     
+    peer_discovery_authCacheMaxSize:
+      lower: 500    
+      upper: 2000   
+      step: 100     
+    peer_discovery_authCachePurgeRetentionRatio:
+      lower: 0.5    
+      upper: 0.9    
+      step: 0.1    

@@ -1,0 +1,20 @@
+# agent workspace scratch (never commit)
+.superpowers/
+
+# python
+__pycache__/
+*.pyc
+.venv/
+server/logs/
+server/Benchmark_Deploy_Tool/config.yaml
+
+# java
+target/
+
+# node
+node_modules/
+web/dist/
+
+# os/ide
+.DS_Store
+.idea/

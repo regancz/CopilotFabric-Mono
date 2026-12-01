@@ -1,0 +1,56 @@
+common: &common
+  version: cdt
+  network: ansible_default
+  mountpath: /home/<user>/Project/Blockchain/ansible/nfs
+  dnsserver: <lab-host-a>
+
+client:
+  cryptopath: benchmarks/config_raft
+  usecmd: false
+  orgs: # 数组
+    - org1
+    - org2
+fabric-network:
+  peer:
+    peer0.org1.example.com:  
+      <<: *common
+      host: <lab-host-a>
+      port: 7051
+    peer1.org1.example.com:  
+      <<: *common
+      host: <lab-host-a>
+      port: 7061
+    peer0.org2.example.com:  
+      <<: *common
+      host: <lab-host-a>
+      port: 7078
+    peer1.org2.example.com:  
+      <<: *common
+      host: <lab-host-a>
+      port: 7081
+  
+  
+  # 修改orderer端口要主要configtx.yaml中的端口配置
+  orderer:
+    orderer0.example.com:  
+      <<: *common
+      host: <lab-host-b>
+      port: 7050
+    orderer1.example.com:  
+      <<: *common
+      host: <lab-host-b>
+      port: 8050
+    orderer2.example.com:  
+      <<: *common
+      host: <lab-host-b>
+      port: 9050
+  ca:
+    ca.org1.example.com:  
+      <<: *common
+      host: <lab-host-b>
+      port: 7054
+    ca.org2.example.com:  
+      <<: *common
+      host: <lab-host-b>
+      port: 8054
+    

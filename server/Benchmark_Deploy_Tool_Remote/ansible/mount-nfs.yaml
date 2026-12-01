@@ -1,0 +1,19 @@
+---
+- hosts: cdt
+  remote_user: charles
+  vars:
+    dest_dir: /home/<user>/Project/Blockchain/ansible/nfs
+    nfs: <lab-host-a>
+  tasks:
+  - name: mkdir into {{dest_dir}}
+    shell: mkdir -p {{dest_dir}}
+    ignore_errors: True
+
+  - name: apt install nfs-common
+    shell: apt install -y nfs-common 
+    ignore_errors: True
+
+  - name: mount {{nfs}}:/ to  {{dest_dir}}
+  # mount -t nfs <lab-host-a>:/ /home/<user>/Project/Blockchain/ansible/nfs
+  # mount -t nfs -o <lab-host-b>:/home/<user>/Project/Blockchain/ansible/nfs /home/<user>/Project/Blockchain/ansible/nfs
+    shell: mount -t nfs {{nfs}}:/home/<user>/Project/Blockchain/ansible/nfs {{dest_dir}}

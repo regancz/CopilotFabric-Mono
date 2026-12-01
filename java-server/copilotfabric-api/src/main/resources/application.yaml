@@ -1,0 +1,9 @@
+spring:
+  data:
+    mongodb:
+      host: <lab-host-b>
+      port: 27019
+      database: CopilotFabric
+#      username:
+#      password:
+  
