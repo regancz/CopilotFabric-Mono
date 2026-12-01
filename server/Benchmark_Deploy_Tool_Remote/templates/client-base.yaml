@@ -143,5 +143,5 @@ certificateAuthorities:
         path: {{client.cryptopath}}/crypto-config/peerOrganizations/{{'.'.join(ca.split('.')[1:])}}/tlsca/tlsca.{{'.'.join(ca.split('.')[1:])}}-cert.pem
     registrar:
     - enrollId: admin
-      enrollSecret: adminpw
+      enrollSecret: <enroll-secret>
   {% endfor %}

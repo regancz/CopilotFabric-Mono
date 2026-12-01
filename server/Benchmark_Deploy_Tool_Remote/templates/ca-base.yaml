@@ -16,7 +16,7 @@
       - FABRIC_CA_SERVER_TLS_KEYFILE=/etc/hyperledger/fabric-ca-server-tls/key.pem
       ports:
       - "{{ca.port}}:7054"
-      command: sh -c 'fabric-ca-server start -b admin:adminpw -d'
+      command: sh -c 'fabric-ca-server start -b <ca-admin-user>:<ca-admin-password> -d'
       volumes:
       - {{ca.mountpath}}/crypto-config/peerOrganizations/{{'.'.join(name.split('.')[1:])}}/ca/:/etc/hyperledger/fabric-ca-server-config
       - {{ca.mountpath}}/crypto-config/peerOrganizations/{{'.'.join(name.split('.')[1:])}}/tlsca/:/etc/hyperledger/fabric-ca-server-tls
