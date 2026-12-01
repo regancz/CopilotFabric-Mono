@@ -47,6 +47,8 @@ HTTP 接口在 mock 下返回样例响应（真实部署/训练调用只在 real
 复制为 `config.yaml` 并填入真实值（`config.yaml` 已被 git 忽略），
 详见 [server/Benchmark_Deploy_Tool/](server/Benchmark_Deploy_Tool/) 与
 [server/Benchmark_Deploy_Tool_Remote/](server/Benchmark_Deploy_Tool_Remote/)。
+训练产物按 `Models.Dir`（默认 `./models/`）组织：`model_dict/` 存放 BPNN 与传统模型
+（`model_dict/<model>/<name>_<payload>_<target>.*`），`traditional_model/` 存放代理模型。
 Fabric 连接所需的证书与私钥请自备，本仓库不含任何密钥材料。
 
 各组件细节：[server/](server/) · [java-server/](java-server/) · [web/](web/)。

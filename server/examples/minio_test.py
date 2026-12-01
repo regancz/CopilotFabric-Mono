@@ -8,7 +8,7 @@ def upload_model():
         "copilotfabric",
         [
             SnowballObject(f"test_bpnn_avg_latency",
-                           filename='Model/bpnn/bpnn_avg_latency.pth'),
+                           filename='models/model_dict/bpnn/bpnn_avg_latency.pth'),
         ],
     )
 

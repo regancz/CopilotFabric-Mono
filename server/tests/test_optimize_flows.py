@@ -89,8 +89,8 @@ def test_default_evaluator_still_uses_real_path(monkeypatch):
     monkeypatch.setattr(opt, "evacuate_fabric_metric", fake_real)
     monkeypatch.setattr(opt, "evacuate_fabric_metric_prediction_model", fake_surrogate)
 
-    # call through the patched module object: test_import_side_effects may have
-    # re-imported model.aspsa.optimizer, so top-level imports can be stale.
+    # call through the module object so the monkeypatch above binds to the
+    # exact module the function resolves its globals from
     opt.spsa_maximize_optimize(np.array([10.0, 10.0]), rho=1, num_iterations=1, a=1, c=2,
                                A=1, alpha=0.602, gamma=0.101, low=np.array([1.0, 1.0]),
                                high=np.array([20.0, 20.0]), evaluator=None)

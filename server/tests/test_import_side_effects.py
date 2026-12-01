@@ -1,5 +1,10 @@
-import importlib
+"""Importing project modules must never touch the network or open
+connections. The probe runs in a fresh subprocess so it cannot leave
+stale module objects behind for other test files."""
+
+import subprocess
 import sys
+from pathlib import Path
 
 TARGETS = [
     "copilotFabric.server.api",
@@ -11,29 +16,29 @@ TARGETS = [
     "copilotFabric.server.main",
 ]
 
-PREFIXES = ("copilotFabric", "model", "Model", "Benchmark_Deploy_Tool")
+PROBE = """
+import importlib
+import minio
+import paramiko
+import pymysql
+import sqlalchemy
+
+def boom(*args, **kwargs):
+    raise AssertionError("import-time connection attempted")
+
+paramiko.SSHClient = boom
+minio.Minio = boom
+pymysql.connect = boom
+sqlalchemy.create_engine = boom
+
+for target in TARGETS:
+    importlib.import_module(target)
+"""
 
 
-def _pop_modules():
-    for name in list(sys.modules):
-        if any(name == p or name.startswith(p + ".") for p in PREFIXES):
-            sys.modules.pop(name)
-
-
-def test_importing_modules_does_not_connect(monkeypatch):
-    import minio
-    import paramiko
-    import pymysql
-    import sqlalchemy
-
-    def boom(*args, **kwargs):
-        raise AssertionError("import-time connection attempted")
-
-    monkeypatch.setattr(paramiko, "SSHClient", boom)
-    monkeypatch.setattr(minio, "Minio", boom)
-    monkeypatch.setattr(pymysql, "connect", boom)
-    monkeypatch.setattr(sqlalchemy, "create_engine", boom)
-
-    _pop_modules()
-    for target in TARGETS:
-        importlib.import_module(target)
+def test_importing_modules_does_not_connect():
+    server_root = Path(__file__).resolve().parents[1]
+    result = subprocess.run(
+        [sys.executable, "-c", PROBE.replace("TARGETS", repr(TARGETS))],
+        cwd=str(server_root), capture_output=True, text=True)
+    assert result.returncode == 0, f"import side effect detected:\n{result.stderr}"
