@@ -1,4 +1,7 @@
+import os
+import shutil
 import time
+from typing import Optional, Protocol, Sequence
 
 import joblib
 import pandas as pd
@@ -23,8 +26,55 @@ def _models_dir():
     return load_config().get("Models", {}).get("Dir", "./models")
 
 
-def bpnn_predict_model():
-    df = pd.read_sql(get_model_config()['prediction']['bpnn']['table'], con=get_engine())
+class ModelStorage(Protocol):
+    """Upload a trained model artifact to persistent storage."""
+
+    def upload(self, local_path: str, object_name: str) -> None: ...
+
+
+class MinioStorage:
+    """ModelStorage backed by MinIO (the production upload path)."""
+
+    def __init__(self, client, bucket: str = "copilotfabric"):
+        self._client = client
+        self._bucket = bucket
+
+    def upload(self, local_path: str, object_name: str) -> None:
+        self._client.upload_snowball_objects(
+            self._bucket,
+            [SnowballObject(object_name, filename=local_path)],
+        )
+
+
+class LocalStorage:
+    """ModelStorage writing to a local directory (tests, offline runs)."""
+
+    def __init__(self, root: str):
+        self._root = root
+
+    def upload(self, local_path: str, object_name: str) -> None:
+        dest = os.path.join(self._root, object_name.lstrip("/"))
+        os.makedirs(os.path.dirname(dest), exist_ok=True)
+        shutil.copyfile(local_path, dest)
+
+
+def bpnn_predict_model(df: Optional[pd.DataFrame] = None,
+                       storage: Optional[ModelStorage] = None,
+                       models_dir: Optional[str] = None,
+                       epochs: Optional[int] = None) -> dict:
+    """Train BPNN models per payload/target and upload them.
+
+    Returns {payload:target: mae-style final loss}. Missing arguments fall
+    back to the production defaults (SQL source, MinIO, Models.Dir, 101 epochs).
+    """
+    if df is None:
+        df = pd.read_sql(get_model_config()['prediction']['bpnn']['table'], con=get_engine())
+    if storage is None:
+        storage = MinioStorage(get_minio_client())
+    if models_dir is None:
+        models_dir = _models_dir()
+    max_epochs = 101 if epochs is None else epochs
+    results = {}
     for payload_method in ['create', 'modify', 'open', 'query', 'transfer']:
         for target_col in ['throughput', 'avg_latency', 'disc_write']:
             df_curr = df[df['bench_config'].isin([payload_method])]
@@ -50,6 +100,9 @@ def bpnn_predict_model():
             metric = df_curr[['throughput', 'avg_latency', 'error_rate', 'disc_write', 'gossip_state_commit_duration',
                               'broadcast_validate_duration',
                               'blockcutter_block_fill_duration', 'broadcast_enqueue_duration']]
+            save_path = os.path.join(models_dir, "model_dict", "bpnn",
+                                     f"bpnn_{payload_method}_{target_col}.pth")
+            object_name = f"/model_dict/bpnn/bpnn_{payload_method}_{target_col}"
             model = RegressionModel()
             # model = SLRegressionModel()
             optimizer = optim.Adam(model.parameters(), lr=0.01)
@@ -58,7 +111,7 @@ def bpnn_predict_model():
             start_time = time.time()
             repeat_times = 0
             last_loss = 0
-            for epoch in range(101):
+            for epoch in range(max_epochs):
                 optimizer.zero_grad()
                 model.eval()
                 output = model(peer_config, orderer_config, metric)
@@ -75,36 +128,44 @@ def bpnn_predict_model():
                     repeat_times += 1
                 last_loss = loss.item()
                 if repeat_times == 5:
-                    torch.save(model.state_dict(),
-                               f'{_models_dir()}/model_dict/bpnn/bpnn_{payload_method}_{target_col}.pth')
-                    get_minio_client().upload_snowball_objects(
-                        "copilotfabric",
-                        [
-                            SnowballObject(f"/model_dict/bpnn/bpnn_{payload_method}_{target_col}",
-                                           filename=f'{_models_dir()}/model_dict/bpnn/bpnn_{payload_method}_{target_col}.pth'),
-                        ],
-                    )
+                    os.makedirs(os.path.dirname(save_path), exist_ok=True)
+                    torch.save(model.state_dict(), save_path)
+                    storage.upload(save_path, object_name)
                     break
-            torch.save(model.state_dict(),
-                       f'{_models_dir()}/model_dict/bpnn/bpnn_{payload_method}_{target_col}.pth')
-            get_minio_client().upload_snowball_objects(
-                "copilotfabric",
-                [
-                    SnowballObject(f"/model_dict/bpnn/bpnn_{payload_method}_{target_col}",
-                                   filename=f'{_models_dir()}/model_dict/bpnn/bpnn_{payload_method}_{target_col}.pth'),
-                ],
-            )
+            os.makedirs(os.path.dirname(save_path), exist_ok=True)
+            torch.save(model.state_dict(), save_path)
+            storage.upload(save_path, object_name)
             end_time = time.time()
             elapsed_time = end_time - start_time
             get_logger().info(f"bpnn Model Train Time: {elapsed_time} Loss: {last_loss}")
+            results[f"{payload_method}:{target_col}"] = float(last_loss)
+    return results
 
 
-def baseline_predict_model():
+def baseline_predict_model(df: Optional[pd.DataFrame] = None,
+                           storage: Optional[ModelStorage] = None,
+                           models_dir: Optional[str] = None,
+                           model_names: Optional[Sequence[str]] = None) -> dict:
+    """Train baseline regressors per payload/model/target and upload them.
+
+    Returns {payload:model:target: mae}. Missing arguments fall back to the
+    production defaults (SQL source, MinIO, Models.Dir, all four models).
+    """
+    if storage is None:
+        storage = MinioStorage(get_minio_client())
+    if models_dir is None:
+        models_dir = _models_dir()
+    if model_names is None:
+        model_names = ('xgboost', 'svr', 'adaboost', 'kneighbors')
+    results = {}
     for payload_function in ['create', 'modify', 'query', 'open', 'query', 'transfer']:
-        df = pd.read_sql(get_model_config()['prediction']['bpnn']['table'], con=get_engine())
-        df = df.head(100)
-        df = df[df['bench_config'].isin([payload_function])]
-        peer_config = df[
+        if df is None:
+            df_payload = pd.read_sql(get_model_config()['prediction']['bpnn']['table'], con=get_engine())
+        else:
+            df_payload = df
+        df_payload = df_payload.head(100)
+        df_payload = df_payload[df_payload['bench_config'].isin([payload_function])]
+        peer_config = df_payload[
             ['peer_gossip_dialTimeout',
              'peer_gossip_aliveTimeInterval',
              'peer_deliveryclient_reConnectBackoffThreshold',
@@ -117,17 +178,17 @@ def baseline_predict_model():
              'peer_keepalive_client_timeout',
              'peer_discovery_authCacheMaxSize',
              'peer_discovery_authCachePurgeRetentionRatio']]
-        orderer_config = df[
+        orderer_config = df_payload[
             ['Orderer_BatchSize_PreferredMaxBytes',
              'Orderer_BatchSize_MaxMessageCount',
              'Orderer_General_Authentication_TimeWindow',
              'Orderer_General_Keepalive_ServerInterval',
              'Orderer_BatchSize_AbsoluteMaxBytes']]
-        metric = df[['throughput', 'avg_latency', 'error_rate', 'disc_write', 'gossip_state_commit_duration',
+        metric = df_payload[['throughput', 'avg_latency', 'error_rate', 'disc_write', 'gossip_state_commit_duration',
                      'broadcast_validate_duration',
                      'blockcutter_block_fill_duration', 'broadcast_enqueue_duration']]
         features = pd.concat([peer_config, orderer_config], axis=1)
-        for name in ['xgboost', 'svr', 'adaboost', 'kneighbors']:
+        for name in model_names:
             for target_col in ['throughput', 'avg_latency', 'disc_write']:
                 target = metric[target_col]
                 X_train, X_test, y_train, y_test = train_test_split(features, target, test_size=0.2, random_state=42)
@@ -172,15 +233,13 @@ def baseline_predict_model():
                 best_params = grid.best_params_
                 best_model = grid.best_estimator_
                 predictions = best_model.predict(X_test_scaled)
-                joblib.dump(best_model,
-                            f'{_models_dir()}/model_dict/{name}/{name}_{payload_function}_{target_col}.pkl')
+                save_path = os.path.join(models_dir, "model_dict", name,
+                                         f"{name}_{payload_function}_{target_col}.pkl")
+                os.makedirs(os.path.dirname(save_path), exist_ok=True)
+                joblib.dump(best_model, save_path)
                 mae = mean_absolute_error(y_test, predictions)
                 get_logger().info(f"Model: {name} Metric: {target_col} Best parameters: {best_params} MAE: {mae}")
                 print(f"Model: {name} Metric: {target_col} Best parameters: {best_params} MAE: {mae}")
-                get_minio_client().upload_snowball_objects(
-                    "copilotfabric",
-                    [
-                        SnowballObject(f"/model_dict/{name}/{name}_{payload_function}_{target_col}",
-                                       filename=f'{_models_dir()}/model_dict/{name}/{name}_{payload_function}_{target_col}.pkl')
-                    ],
-                )
+                storage.upload(save_path, f"/model_dict/{name}/{name}_{payload_function}_{target_col}")
+                results[f"{payload_function}:{name}:{target_col}"] = float(mae)
+    return results
