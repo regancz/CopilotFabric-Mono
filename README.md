@@ -3,22 +3,55 @@
 A Fabric-based auto-tuning system that automatically provides parameter
 configurations for optimal performance.
 
-本仓库是 CopilotFabric 系统的唯一主页，合并了三个组件：
-
-| 目录 | 内容 |
-|---|---|
-| `server/` | Python：调优算法（SPSA/ASPSA/INSGA2/MOPSO）、性能预测模型、Benchmark 部署工具、Flask API |
-| `java-server/` | Spring Boot：XXL-JOB 任务调度、Nacos 配置发布、Mongo 日志存储 |
-| `web/` | Vue 控制台：概览 / 参数调优 / 监控 |
+给 Hyperledger Fabric 网络自动推荐参数配置的调优系统：以 Caliper 压测为反馈，
+用 SPSA / MO-ASPSA(NSGA2) / MOPSO 等算法搜索参数空间，并训练性能预测模型
+（传统 ML + BP 神经网络）加速评估。本仓库是系统的唯一主页。
 
 ## Architecture
 
-（待补充：系统架构图与四条流程说明）
+```mermaid
+graph LR
+  Web["web<br/>Vue 控制台"] -->|REST| API["server<br/>Flask API / 优化 / 预测"]
+  Java["java-server<br/>XXL-JOB / Nacos / Mongo"] -->|POST /api/optimize/model/*| API
+  API --> Deploy["Benchmark_Deploy_Tool<br/>SSH 编排"]
+  Deploy --> Fabric["Fabric 测试网 + Caliper + 监控栈"]
+  Deploy -.压测指标.-> API
+```
 
-## Quickstart
+| 流程 | 入口 | 说明 |
+|---|---|---|
+| 部署 | `server/Benchmark_Deploy_Tool/`（`main.py --dry-run`） | SSH 编排 Fabric 测试网与 Caliper 压测 |
+| 调优 | `server/.../service/optimize.py` | SPSA / MO-ASPSA / MOPSO 参数搜索 |
+| 预测 | `server/.../service/prediction_model.py` | Lasso 特征选择 + 传统模型 / BPNN 训练 |
+| 监控 | `web/` + `server/.../api/dashboard.py` | 节点/交易计数、Grafana / Nacos / MinIO 面板 |
 
-（待补充：不起 Fabric 的轻量验证方式）
+## Quickstart —— 不起 Fabric 的轻量验证
 
-## Components
+轻量（mock）模式不需要 Fabric / MySQL / MinIO / Nacos，几分钟即可验证全部流程：
 
-（待补充：各组件的安装、配置与运行说明）
+```bash
+cd server
+python3.10 -m venv .venv && . .venv/bin/activate
+pip install torch --index-url https://download.pytorch.org/whl/cpu  # CPU 轮子
+pip install -r requirements.txt
+
+python -m pytest -q                                  # 四条流程的自动化验证
+python Benchmark_Deploy_Tool/main.py --dry-run        # 部署编排的配置校验与命令预览
+```
+
+API 与调优的轻量模式由 `COPILOTFABRIC_RUN__MODE=mock`（或配置 `Run.Mode: mock`）一键切换：
+调优循环跑合成响应面，接口返回样例数据，不触碰任何外部服务。
+
+真实部署（自建 Fabric 实验室）：把 `server/Benchmark_Deploy_Tool/config.example.yaml`
+复制为 `config.yaml` 并填入真实值（`config.yaml` 已被 git 忽略），
+详见 [server/Benchmark_Deploy_Tool/](server/Benchmark_Deploy_Tool/) 与
+[server/Benchmark_Deploy_Tool_Remote/](server/Benchmark_Deploy_Tool_Remote/)。
+Fabric 连接所需的证书与私钥请自备，本仓库不含任何密钥材料。
+
+各组件细节：[server/](server/) · [java-server/](java-server/) · [web/](web/)。
+三条流水线（server-ci / java-ci / web-ci）均不依赖 Docker 或外部服务。
+
+## License
+
+MIT，见 [LICENSE](LICENSE)。`web/` 基于 vue-admin-template（MIT），
+上游版权声明见 [web/README.md](web/README.md)。
