@@ -47,7 +47,9 @@ def test_spsa_moves_toward_optimum_on_synthetic_surface():
 
 
 def test_nsga2_problem_evaluates_with_injected_models():
-    provider = lambda name: StubModel({"throughput": 5.0, "avg_latency": 2.0}[name])
+    def provider(name):
+        return StubModel({"throughput": 5.0, "avg_latency": 2.0}[name])
+
     problem = FabricProblem(model_provider=provider)
     out = {}
     problem._evaluate(np.full((6, 2), 10.0), out)

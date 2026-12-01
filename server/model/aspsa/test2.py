@@ -164,9 +164,11 @@ class SimpleSPSA(object):
 
 
 def test_spsa(p_in, noise_var):
-    fitfunc = lambda p, x: p[0] * x * x + p[1] * x + p[2]
-    errfunc = lambda p, x, y, noise_var: np.sum((fitfunc(p, x) - y) ** 2 / \
-                                                noise_var ** 2)
+    def fitfunc(p, x):
+        return p[0] * x * x + p[1] * x + p[2]
+
+    def errfunc(p, x, y, noise_var):
+        return np.sum((fitfunc(p, x) - y) ** 2 / noise_var ** 2)
     # The following error function can be used by leastsq in scipy.optimize
     # errfunc2 = lambda p, x, y: fitfunc( p, x ) - y
     # make some data

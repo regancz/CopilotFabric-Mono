@@ -1,0 +1,13 @@
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 120
+extend-exclude = ["Benchmark_Deploy_Tool_Remote"]
+
+[tool.ruff.lint]
+# correctness classes only: legacy research code carries style noise we
+# deliberately do not churn (F401/F841...); undefined names and syntax
+# errors stay fatal.
+select = ["E4", "E7", "E9", "F"]
+ignore = ["F401", "F841", "F403", "F405", "F541"]

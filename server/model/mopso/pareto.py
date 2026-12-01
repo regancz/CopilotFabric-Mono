@@ -16,7 +16,7 @@ def judge_(fitness_curr, fitness_data, cursor):
         if i == cursor:
             continue
         # 如果数据集中存在一个解可以完全支配当前解，则当前解为劣解
-        if compare_(fitness_curr, fitness_data[i]) == False:
+        if not compare_(fitness_curr, fitness_data[i]):
             return False
     return True
 
@@ -52,6 +52,6 @@ class Pareto_:
             # 获取当前粒子
             in_curr, fitness_curr = self.next()
             # 判断当前粒子是否pareto最优
-            if judge_(fitness_curr, self.fitness_data, self.cursor) == False:
+            if not judge_(fitness_curr, self.fitness_data, self.cursor):
                 self.remove()
         return self.in_data, self.fitness_data
