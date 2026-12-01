@@ -40,16 +40,18 @@ def _resolve_path(path):
     )
 
 
-def _coerce(value):
-    if isinstance(value, str):
-        lowered = value.lower()
-        if lowered in ("true", "false"):
-            return lowered == "true"
-        for cast in (int, float):
-            try:
-                return cast(value)
-            except ValueError:
-                pass
+def _coerce_value(existing, value):
+    """Coerce env strings to the type the YAML value already has.
+
+    Strings stay strings — credentials like COPILOTFABRIC_SSH__PASSWORD=123456
+    must reach paramiko/pymysql as str, never as an int.
+    """
+    if isinstance(existing, bool):
+        return value.lower() in ("true", "1", "yes") if isinstance(value, str) else bool(value)
+    if isinstance(existing, int):
+        return int(value)
+    if isinstance(existing, float):
+        return float(value)
     return value
 
 
@@ -65,7 +67,8 @@ def _apply_env_overrides(config, env):
                 key = segment
                 node[key] = {}
             node = node[key]
-        node[_match_key(node, segments[-1]) or segments[-1]] = _coerce(value)
+        key = _match_key(node, segments[-1]) or segments[-1]
+        node[key] = _coerce_value(node.get(key), value)
 
 
 def _match_key(node, segment):

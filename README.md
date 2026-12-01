@@ -20,7 +20,7 @@ graph LR
 
 | 流程 | 入口 | 说明 |
 |---|---|---|
-| 部署 | `server/Benchmark_Deploy_Tool/`（`main.py --dry-run`） | SSH 编排 Fabric 测试网与 Caliper 压测 |
+| 部署 | `server/Benchmark_Deploy_Tool/`（`python -m Benchmark_Deploy_Tool.main --dry-run`） | SSH 编排 Fabric 测试网与 Caliper 压测 |
 | 调优 | `server/.../service/optimize.py` | SPSA / MO-ASPSA / MOPSO 参数搜索 |
 | 预测 | `server/.../service/prediction_model.py` | Lasso 特征选择 + 传统模型 / BPNN 训练 |
 | 监控 | `web/` + `server/.../api/dashboard.py` | 节点/交易计数、Grafana / Nacos / MinIO 面板 |
@@ -36,11 +36,12 @@ pip install torch --index-url https://download.pytorch.org/whl/cpu  # CPU 轮子
 pip install -r requirements.txt
 
 python -m pytest -q                                  # 四条流程的自动化验证
-python Benchmark_Deploy_Tool/main.py --dry-run        # 部署编排的配置校验与命令预览
+python -m Benchmark_Deploy_Tool.main --dry-run        # 部署编排的配置校验与命令预览
 ```
 
-API 与调优的轻量模式由 `COPILOTFABRIC_RUN__MODE=mock`（或配置 `Run.Mode: mock`）一键切换：
-调优循环跑合成响应面，接口返回样例数据，不触碰任何外部服务。
+轻量模式由 `COPILOTFABRIC_RUN__MODE=mock`（或配置 `Run.Mode: mock`）切换：服务层的调优
+循环（`aspsa_maximize` / `moaspsa_minimize` / `mopso_maximize`）在合成响应面上完整执行；
+HTTP 接口在 mock 下返回样例响应（真实部署/训练调用只在 real 模式触发），均不触碰外部服务。
 
 真实部署（自建 Fabric 实验室）：把 `server/Benchmark_Deploy_Tool/config.example.yaml`
 复制为 `config.yaml` 并填入真实值（`config.yaml` 已被 git 忽略），

@@ -1,3 +1,4 @@
+import os
 import random
 
 import numpy as np
@@ -497,8 +498,13 @@ def reverse_min_max_scaling(x_normalized, low, high):
     return x_normalized * (high - low) + low
 
 
+def _param_range_path():
+    return os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))),
+                        "Benchmark_Deploy_Tool", "param_range.yaml")
+
+
 def get_hlf_boundary_2metirc():
-    param_range = initialize.read_yaml_config('../../Benchmark_Deploy_Tool/param_range.yaml')
+    param_range = initialize.read_yaml_config(_param_range_path())
     contained_col = ['Orderer_BatchSize_PreferredMaxBytes', 'Orderer_BatchSize_MaxMessageCount']
     boundary = pd.DataFrame(columns=['Name', 'Lower', 'Upper'], index=range(len(contained_col)))
     boundary['Name'] = boundary['Name'].astype(str)

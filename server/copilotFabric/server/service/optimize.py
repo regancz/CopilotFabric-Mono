@@ -62,23 +62,28 @@ def moaspsa_minimize(model_provider=None):
 
 
 def mopso_maximize():
-    if get_run_mode() == "mock":
+    mock_mode = get_run_mode() == "mock"
+    if mock_mode:
         p_objective.set_model_provider(synthetic_model_provider())
-    get_logger().info("start to execute mopso job")
-    particals = 200
-    cycle_ = 10
-    mesh_div = 10
-    thresh = 300
-    boundary = p_objective.get_hlf_boundary()
-    max_ = boundary['Upper'].values
-    min_ = boundary['Lower'].values
-    mopso_ = Mopso(particals, max_, min_, thresh, mesh_div)
-    pareto_in, pareto_fitness = mopso_.done(cycle_)
-    get_logger().info("mopso job finish")
-    data = {}
-    for name, row in zip(boundary['Name'], np.round(pareto_in)[:, -1]):
-        data[name] = row.tolist()
-    # with open('./output.yaml', 'w') as yaml_file:
-    #     yaml.dump(data, yaml_file, default_flow_style=False)
-    get_logger().info("upload to nacos")
-    return data
+    try:
+        get_logger().info("start to execute mopso job")
+        particals = 200
+        cycle_ = 10
+        mesh_div = 10
+        thresh = 300
+        boundary = p_objective.get_hlf_boundary()
+        max_ = boundary['Upper'].values
+        min_ = boundary['Lower'].values
+        mopso_ = Mopso(particals, max_, min_, thresh, mesh_div)
+        pareto_in, pareto_fitness = mopso_.done(cycle_)
+        get_logger().info("mopso job finish")
+        data = {}
+        for name, row in zip(boundary['Name'], np.round(pareto_in)[:, -1]):
+            data[name] = row.tolist()
+        # with open('./output.yaml', 'w') as yaml_file:
+        #     yaml.dump(data, yaml_file, default_flow_style=False)
+        get_logger().info("upload to nacos")
+        return data
+    finally:
+        if mock_mode:
+            p_objective.set_model_provider(None)

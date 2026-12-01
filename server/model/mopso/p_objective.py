@@ -55,8 +55,13 @@ def P_DTLZ(Operation, Problem, M, Input):
         return FunctionValue, Boundary, Coding
 
 
+def _param_range_path():
+    return os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))),
+                        "Benchmark_Deploy_Tool", "param_range.yaml")
+
+
 def get_hlf_boundary():
-    param_range = initialize.read_yaml_config('../../Benchmark_Deploy_Tool/param_range.yaml')
+    param_range = initialize.read_yaml_config(_param_range_path())
     boundary = pd.DataFrame(columns=['Name', 'Lower', 'Upper'], index=range(17))
     boundary['Name'] = boundary['Name'].astype(str)
     boundary['Lower'] = boundary['Lower'].astype(float)

@@ -96,3 +96,37 @@ def test_default_evaluator_still_uses_real_path(monkeypatch):
                                high=np.array([20.0, 20.0]), evaluator=None)
     assert calls["real"] >= 1
     assert calls["surrogate"] >= 2
+
+
+def test_mopso_mock_mode_does_not_leak_model_provider(monkeypatch, tmp_path):
+    import numpy as np
+
+    import copilotFabric.server.service.optimize as service_optimize
+    import model.mopso.p_objective as p_objective_mod
+
+    class FakeMopso:
+        def __init__(self, *args, **kwargs):
+            pass
+
+        def done(self, cycle_):
+            return np.zeros((1, 2)), np.zeros((1, 2))
+
+    monkeypatch.setattr(service_optimize, "Mopso", FakeMopso)
+    monkeypatch.setattr(service_optimize, "get_run_mode", lambda: "mock")
+    monkeypatch.setattr(p_objective_mod, "get_hlf_boundary",
+                        lambda: p_objective_mod.pd.DataFrame(
+                            {"Name": ["a", "b"], "Lower": [1.0, 1.0], "Upper": [2.0, 2.0]}))
+    monkeypatch.setenv("COPILOTFABRIC_LOGGING__DIR", str(tmp_path))
+
+    service_optimize.mopso_maximize()
+
+    assert p_objective_mod._model_provider is None, "mock provider must not leak past the call"
+
+
+def test_param_range_loading_is_cwd_independent(monkeypatch, tmp_path):
+    from model.aspsa.optimizer import get_hlf_boundary_2metirc
+    from model.mopso import p_objective
+
+    monkeypatch.chdir(tmp_path)  # any CWD must work, not just model/mopso
+    assert len(p_objective.get_hlf_boundary()) == 17
+    assert len(get_hlf_boundary_2metirc()) == 2

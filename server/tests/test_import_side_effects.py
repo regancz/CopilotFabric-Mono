@@ -7,6 +7,7 @@ TARGETS = [
     "model.aspsa.optimizer",
     "model.moo.test_ngsa2_2target",
     "model.mopso.Mopso",
+    "model.aspsa.test_query_metric",
     "copilotFabric.server.main",
 ]
 

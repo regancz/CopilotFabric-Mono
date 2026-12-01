@@ -25,3 +25,13 @@ def test_run_mode_defaults_real_and_env_switches_mock(monkeypatch):
     assert get_run_mode() == "real"
     monkeypatch.setenv("COPILOTFABRIC_RUN__MODE", "mock")
     assert get_run_mode() == "mock"
+
+
+def test_env_override_keeps_numeric_password_string():
+    cfg = load_config(str(EXAMPLE), env={
+        "COPILOTFABRIC_SSH__PASSWORD": "123456",
+        "COPILOTFABRIC_SSH__PORT": "2222",
+    })
+    assert cfg["SSH"]["Password"] == "123456"
+    assert isinstance(cfg["SSH"]["Password"], str), "passwords must stay strings"
+    assert cfg["SSH"]["Port"] == 2222 and isinstance(cfg["SSH"]["Port"], int)
