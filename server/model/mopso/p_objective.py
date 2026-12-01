@@ -1,4 +1,6 @@
 import joblib
+import os
+
 import numpy as np
 import pandas as pd
 import torch
@@ -106,19 +108,38 @@ def convert_to_number(arg):
     return float(arg), ''
 
 
+_model_provider = None
+
+
+def set_model_provider(provider):
+    """Inject ``provider(name) -> artifact`` for model loading; None restores default."""
+    global _model_provider
+    _model_provider = provider
+
+
+def get_model(name):
+    """Return the model artifact for composite name '<model_name>:<target_col>'."""
+    if _model_provider is not None:
+        return _model_provider(name)
+    model_name, target_col = name.split(":", 1)
+    from copilotFabric.server.config import load_config
+    models_dir = load_config().get("Models", {}).get("Dir", "./models")
+    if model_name == 'bpnn':
+        model = RegressionModel()
+        model.load_state_dict(torch.load(os.path.join(
+            models_dir, "model_dict", "bpnn", f"moo_bpnn_open_{target_col}.pth")))
+        return model
+    return joblib.load(os.path.join(
+        models_dir, "model_dict", model_name, f"moo_open_{target_col}_best_model.pkl"))
+
+
 def model_predict_four_metric(input, model_name):
     if model_name == 'bpnn':
         predictions_combined = None
-        payload_function = 'open'
         for target_col in ['throughput', 'avg_latency']:
-            model = RegressionModel()
-            model.load_state_dict(torch.load(f'../model_dict/bpnn/moo_bpnn_{payload_function}_{target_col}.pth'))
+            model = get_model(f"{model_name}:{target_col}")
             peer_config = input[:, :12]
             orderer_config = input[:, 12:]
-            output = []
-            # for i in range(len(input)):
-            #     out = model(peer_config=peer_config[i, :], orderer_config=orderer_config[i, :], metric=input[i, :])
-            #     output.append(out.item())
             output = model(peer_config=peer_config[:, :], orderer_config=orderer_config[:, :], metric=input[:, :])
             if predictions_combined is None:
                 predictions_combined = -output.detach().numpy()
@@ -127,10 +148,8 @@ def model_predict_four_metric(input, model_name):
         return predictions_combined
     elif model_name != 'bpnn':
         predictions_combined = None
-        # create & modify & query & open & query & transfer
-        payload_function = 'open'
         for target_col in ['throughput', 'avg_latency']:
-            model = joblib.load(f'../model_dict/{model_name}/moo_open_{target_col}_best_model.pkl')
+            model = get_model(f"{model_name}:{target_col}")
             prediction = model.predict(input)
             if predictions_combined is None:
                 predictions_combined = prediction

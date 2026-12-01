@@ -1,3 +1,5 @@
+import os
+
 import joblib
 import numpy as np
 from matplotlib import pyplot as plt
@@ -211,20 +213,25 @@ class MyProblem(ElementwiseProblem):
 
 
 class FabricProblem(Problem):
-    def __init__(self):
+    def __init__(self, model_provider=None):
         super().__init__(n_var=2, n_obj=2, n_constr=1, xl=np.array([1, 1]),
                          xu=np.array([20, 20]))
+        self._model_provider = model_provider
+
+    def _model(self, target_col):
+        if self._model_provider is not None:
+            return self._model_provider(target_col)
+        from copilotFabric.server.config import load_config
+        models_dir = load_config().get("Models", {}).get("Dir", "./models")
+        return joblib.load(os.path.join(
+            models_dir, "traditional_model", "spsa", "SVR",
+            f"open_{target_col}_2metric_model.pkl"))
 
     def _evaluate(self, x, out, *args, **kwargs):
         # create & modify & query & open & query & transfer
-        cc_name = 'open'
-        model_name = 'SVR'
-        # 'throughput', 'avg_latency', 'disc_write'
-        model_throughput = joblib.load(
-            f'../traditional_model/spsa/{model_name}/{cc_name}_throughput_2metric_model.pkl')
+        model_throughput = self._model("throughput")
         throughput = model_throughput.predict(x)
-        model_avg_latency = joblib.load(
-            f'../traditional_model/spsa/{model_name}/{cc_name}_avg_latency_2metric_model.pkl')
+        model_avg_latency = self._model("avg_latency")
         avg_latency = model_avg_latency.predict(x)
         old_min = 310
         old_max = 312

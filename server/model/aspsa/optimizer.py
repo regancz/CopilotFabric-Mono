@@ -61,7 +61,7 @@ class SPSA:
         return current_estimate
 
 
-def spsa_maximize_optimize(initial_params, rho, num_iterations, a, c, A, alpha, gamma, low, high):
+def spsa_maximize_optimize(initial_params, rho, num_iterations, a, c, A, alpha, gamma, low, high, evaluator=None):
     params = initial_params.tolist()
     low = low.tolist()
     high = high.tolist()
@@ -87,8 +87,11 @@ def spsa_maximize_optimize(initial_params, rho, num_iterations, a, c, A, alpha, 
     g_t_history = []
     while True:
         c_t = c / (t + 1) ** gamma
-        objective_original = evacuate_fabric_metric(get_ssh_client(), get_mysql_connection(),
-                                            get_config_parameters(), params, "payload_function")
+        if evaluator is not None:
+            objective_original = evaluator(np.asarray(params, dtype=float), rho)
+        else:
+            objective_original = evacuate_fabric_metric(get_ssh_client(), get_mysql_connection(),
+                                                get_config_parameters(), params, "payload_function")
         if objective_original > best_objective:
             best_params = params
         param_plus = params + delta * c_t
@@ -113,8 +116,12 @@ def spsa_maximize_optimize(initial_params, rho, num_iterations, a, c, A, alpha, 
         param_ledger_count.append(param_plus_input_s[1])
         param_ledger_count.append(param_minus_input_s[1])
 
-        objective_plus = evacuate_fabric_metric_prediction_model(param_plus_input, rho=rho)
-        objective_minus = evacuate_fabric_metric_prediction_model(param_minus_input, rho=rho)
+        if evaluator is not None:
+            objective_plus = evaluator(param_plus_input, rho)
+            objective_minus = evaluator(param_minus_input, rho)
+        else:
+            objective_plus = evacuate_fabric_metric_prediction_model(param_plus_input, rho=rho)
+            objective_minus = evacuate_fabric_metric_prediction_model(param_minus_input, rho=rho)
         metric_ledger.append(objective_plus)
         metric_ledger.append(objective_minus)
         a_t = a / (t + 1 + A) ** alpha
@@ -516,7 +523,7 @@ def get_hlf_boundary_2metirc():
     return boundary
 
 
-def moaspsa_maximize_optimize(initial_params, rho, num_iterations, a, c, A, alpha, gamma, low, high):
+def moaspsa_maximize_optimize(initial_params, rho, num_iterations, a, c, A, alpha, gamma, low, high, evaluator=None):
     params = initial_params.tolist()
     low = low.tolist()
     high = high.tolist()
@@ -541,7 +548,10 @@ def moaspsa_maximize_optimize(initial_params, rho, num_iterations, a, c, A, alph
     g_t_history = []
     while True:
         c_t = c / (t + 1) ** gamma
-        objective_original = evacuate_fabric_metric_prediction_model(params, rho=rho)
+        if evaluator is not None:
+            objective_original = evaluator(np.asarray(params, dtype=float), rho)
+        else:
+            objective_original = evacuate_fabric_metric_prediction_model(params, rho=rho)
         if objective_original > best_objective:
             best_params = params
         param_plus = params + delta * c_t
@@ -566,8 +576,12 @@ def moaspsa_maximize_optimize(initial_params, rho, num_iterations, a, c, A, alph
         param_ledger_count.append(param_plus_input_s[1])
         param_ledger_count.append(param_minus_input_s[1])
 
-        objective_plus = evacuate_fabric_metric_prediction_model(param_plus_input, rho=rho)
-        objective_minus = evacuate_fabric_metric_prediction_model(param_minus_input, rho=rho)
+        if evaluator is not None:
+            objective_plus = evaluator(param_plus_input, rho)
+            objective_minus = evaluator(param_minus_input, rho)
+        else:
+            objective_plus = evacuate_fabric_metric_prediction_model(param_plus_input, rho=rho)
+            objective_minus = evacuate_fabric_metric_prediction_model(param_minus_input, rho=rho)
         metric_ledger.append(objective_plus)
         metric_ledger.append(objective_minus)
         a_t = a / (t + 1 + A) ** alpha

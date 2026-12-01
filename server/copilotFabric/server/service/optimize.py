@@ -6,14 +6,19 @@ from pymoo.operators.sampling.rnd import FloatRandomSampling
 from pymoo.optimize import minimize
 from pymoo.termination import get_termination
 
+from copilotFabric.server.config import get_run_mode
 from copilotFabric.server.service import get_logger
+from copilotFabric.server.service.benchmark import (resolve_evaluator,
+                                                    synthetic_model_provider)
 from model.mopso import p_objective
 from model.mopso.Mopso import Mopso
 from model.aspsa.optimizer import spsa_maximize_optimize, get_hlf_boundary_2metirc
 from model.moo.test_ngsa2_2target import FabricProblem
 
 
-def aspsa_maximize():
+def aspsa_maximize(evaluator=None):
+    if evaluator is None and get_run_mode() == "mock":
+        evaluator = resolve_evaluator("mock")
     boundary = get_hlf_boundary_2metirc()
     random_input = np.random.uniform(low=boundary['Lower'].values, high=boundary['Upper'].values)
     max_iter = 40
@@ -27,13 +32,16 @@ def aspsa_maximize():
         low=boundary[
             'Lower'].values,
         high=boundary[
-            'Upper'].values)
+            'Upper'].values,
+        evaluator=evaluator)
     get_logger().info(f"aspsa_optimize best_params: {best_params_optimize}")
     get_logger().info(f"aspsa_optimize metric: {best_objective_optimize}")
 
 
-def moaspsa_minimize():
-    problem = FabricProblem()
+def moaspsa_minimize(model_provider=None):
+    if model_provider is None and get_run_mode() == "mock":
+        model_provider = synthetic_model_provider()
+    problem = FabricProblem(model_provider=model_provider)
     algorithm = NSGA2(
         pop_size=40,  # 设置更大的种群规模，以确保获得更多的解
         n_offsprings=10,
@@ -54,6 +62,8 @@ def moaspsa_minimize():
 
 
 def mopso_maximize():
+    if get_run_mode() == "mock":
+        p_objective.set_model_provider(synthetic_model_provider())
     get_logger().info("start to execute mopso job")
     particals = 200
     cycle_ = 10
