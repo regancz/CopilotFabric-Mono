@@ -1,5 +1,8 @@
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+# make `pytest` (console script) resolve copilotFabric/model/tests the same
+# way `python -m pytest` does — CWD must be importable
+pythonpath = ["."]
 
 [tool.ruff]
 line-length = 120
