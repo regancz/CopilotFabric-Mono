@@ -30,7 +30,7 @@ def get_metrics(mysql_connection, ssh_client, config_id, performance_id):
 
 def extract_data_from_table(soup, prefix, name):
     col = []
-    table_h3 = soup.find('h3', text=prefix + name)
+    table_h3 = soup.find('h3', string=prefix + name)
     if table_h3:
         table = table_h3.find_next('table')
         if table:

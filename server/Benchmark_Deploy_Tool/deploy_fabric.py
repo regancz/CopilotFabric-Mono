@@ -51,16 +51,18 @@ def ssh_run_command(ssh_client, commands):
         print(f"An error occurred: {e}")
 
 
+def fabric_deploy_commands(cc_name):
+    return ["cd /home/<user>/Project/Blockchain/fabric-samples/test-network && ./network.sh down",
+            "cd /home/<user>/Project/Blockchain/fabric-samples/test-network && ./network.sh up createChannel",
+            "cd /home/<user>/Project/Blockchain/fabric-samples/test-network && source /etc/profile && ./network.sh deployCC -ccn "
+            + cc_name +
+            " -ccp ../../caliper-benchmarks/src/fabric/scenario/"
+            + cc_name +
+            "/go -ccl go"]
+
+
 def deploy_fabric_and_log(ssh_client, cc_name):
-    commands = ["cd /home/<user>/Project/Blockchain/fabric-samples/test-network && ./network.sh down",
-                "cd /home/<user>/Project/Blockchain/fabric-samples/test-network && ./network.sh up createChannel",
-                # "cd /home/<user>/Project/Blockchain/fabric-samples/test-network && source /etc/profile && ./network.sh deployCC -ccn simple -ccp ../../caliper-benchmarks/src/fabric/scenario/simple/go -ccl go",
-                "cd /home/<user>/Project/Blockchain/fabric-samples/test-network && source /etc/profile && ./network.sh deployCC -ccn "
-                + cc_name +
-                " -ccp ../../caliper-benchmarks/src/fabric/scenario/"
-                + cc_name +
-                "/go -ccl go"]
-    run_command_and_log(ssh_client, commands, "fabric_log")
+    run_command_and_log(ssh_client, fabric_deploy_commands(cc_name), "fabric_log")
 
 
 def remove_ansi_escape_codes(text):
@@ -132,13 +134,19 @@ def run_fabric_benchmark(ssh_client, mysql_connection, config_parameters, param_
             run_fabric_default(ssh_client, mysql_connection, config_parameters, config_id)
 
 
+def caliper_commands(cc_name):
+    return ["cd /home/<user>/Project/Blockchain/caliper-benchmarks && bash launch_" + cc_name + ".sh"]
+
+
 def run_caliper_and_log(ssh_client, cc_name):
-    commands = ["cd /home/<user>/Project/Blockchain/caliper-benchmarks && bash launch_" + cc_name + ".sh"]
-    run_command_and_log(ssh_client, commands, "caliper_log")
+    run_command_and_log(ssh_client, caliper_commands(cc_name), "caliper_log")
+
+
+def mv_report_commands(config_id, performance_id):
+    return [
+        f"cp /home/<user>/Project/Blockchain/report.html /home/<user>/Project/Blockchain/caliper-benchmarks/report/report_{config_id}_{performance_id}.html"
+    ]
 
 
 def mv_report_and_log(ssh_client, config_id, performance_id):
-    commands = [
-        f"cp /home/<user>/Project/Blockchain/report.html /home/<user>/Project/Blockchain/caliper-benchmarks/report/report_{config_id}_{performance_id}.html"
-    ]
-    run_command_and_log(ssh_client, commands, "mv_report")
+    run_command_and_log(ssh_client, mv_report_commands(config_id, performance_id), "mv_report")
