@@ -6,7 +6,7 @@ import torch
 from sklearn.model_selection import train_test_split
 from torch import nn, optim
 
-from model.prediction import engine
+from model.prediction import get_engine
 
 
 # 计算 MAPE
@@ -50,7 +50,7 @@ class CNN(nn.Module):
 
 def main():
     global loss
-    df = pd.read_sql('dataset', con=engine)
+    df = pd.read_sql('dataset', con=get_engine())
     df = df[df['error_rate'] <= 10]
     # df = df[~df['bench_config'].isin(['query'])]
     peer_config = df[

@@ -8,8 +8,8 @@ from scipy.stats import pearsonr
 from sklearn.model_selection import train_test_split
 from torch import nn, optim
 
-from copilotFabric.server.service import model_config
-from model.prediction import engine
+from copilotFabric.server.service import get_model_config
+from model.prediction import get_engine
 from model.prediction.mutil_layer_prediction_model import RegressionModel
 
 
@@ -98,7 +98,7 @@ def main():
             loss_list = []
             data_size_list = []
             for data_size in range(100, 600, 50):
-                df = pd.read_sql(model_config['prediction']['bpnn']['table'], con=engine)
+                df = pd.read_sql(get_model_config()['prediction']['bpnn']['table'], con=get_engine())
                 df = df.sample(frac=1, random_state=42).reset_index(drop=True)
                 df_curr = df[df['bench_config'].isin([payload_method])]
                 peer_config = df_curr[

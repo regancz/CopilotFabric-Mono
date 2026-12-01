@@ -10,7 +10,7 @@ from model.aspsa.optimizer import spsa_maximize, adam_maximize, get_hlf_boundary
     spsa_maximize2, spsa_maximize3
 from model.mopso.p_objective import get_hlf_boundary
 from model.aspsa.test_query_metric import ssh_client
-from model.prediction import mysql_connection
+from model.prediction import get_mysql_connection
 
 
 # def main1():
@@ -75,7 +75,7 @@ def main3():
 
     # Nostop: alpha=0.602, gamma=0.101 c=9.661111877354848
     # Standard Deviation of (throughput - 0.1 * fail): 6.141553199477377
-    best_params, objective_values, best_objective = spsa_maximize(ssh_client, mysql_connection, config_parameters,
+    best_params, objective_values, best_objective = spsa_maximize(ssh_client, get_mysql_connection(), config_parameters,
                                                                   evacuate_fabric_metric, evacuate_fabric_latency,
                                                                   random_input,
                                                                   num_iterations=max_iter, rho=1,
@@ -86,7 +86,7 @@ def main3():
     print("original spsa metric:", best_objective)
     plt.plot(range(max_iter), objective_values[:max_iter], label='SPSA', marker='o', markersize=3)
 
-    best_params2, objective_values2, best_objective2 = spsa_maximize2(ssh_client, mysql_connection, config_parameters,
+    best_params2, objective_values2, best_objective2 = spsa_maximize2(ssh_client, get_mysql_connection(), config_parameters,
                                                                       evacuate_fabric_metric, evacuate_fabric_latency,
                                                                       random_input,
                                                                       num_iterations=max_iter, rho=1,
@@ -100,7 +100,7 @@ def main3():
     # color='#2c6fbb',
     plt.plot(range(len(objective_values2)), objective_values2, label='SSPSA', marker='o', markersize=3)
 
-    best_params3, objective_values3, best_objective3 = spsa_maximize3(ssh_client, mysql_connection, config_parameters,
+    best_params3, objective_values3, best_objective3 = spsa_maximize3(ssh_client, get_mysql_connection(), config_parameters,
                                                                       evacuate_fabric_metric, evacuate_fabric_latency,
                                                                       random_input,
                                                                       num_iterations=max_iter, rho=1,

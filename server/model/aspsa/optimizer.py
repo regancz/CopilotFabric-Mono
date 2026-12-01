@@ -4,7 +4,8 @@ import numpy as np
 import pandas as pd
 from sklearn.preprocessing import MinMaxScaler
 
-from copilotFabric.server.api import ssh_client, mysql_connection, config_parameters
+from copilotFabric.server.api import (get_config_parameters, get_mysql_connection,
+                                     get_ssh_client)
 from model import initialize
 from model.mopso.p_objective import convert_to_number
 from model.aspsa.loss import evacuate_fabric_metric, evacuate_fabric_metric_prediction_model
@@ -86,7 +87,8 @@ def spsa_maximize_optimize(initial_params, rho, num_iterations, a, c, A, alpha, 
     g_t_history = []
     while True:
         c_t = c / (t + 1) ** gamma
-        objective_original = evacuate_fabric_metric(ssh_client, mysql_connection, config_parameters, params, "payload_function")
+        objective_original = evacuate_fabric_metric(get_ssh_client(), get_mysql_connection(),
+                                            get_config_parameters(), params, "payload_function")
         if objective_original > best_objective:
             best_params = params
         param_plus = params + delta * c_t

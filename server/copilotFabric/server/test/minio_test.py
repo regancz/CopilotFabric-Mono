@@ -1,10 +1,10 @@
 from minio.commonconfig import SnowballObject
 
-from copilotFabric.server.service import minio_client
+from copilotFabric.server.service import get_minio_client
 
 
 def upload_model():
-    minio_client.upload_snowball_objects(
+    get_minio_client().upload_snowball_objects(
         "copilotfabric",
         [
             SnowballObject(f"test_bpnn_avg_latency",

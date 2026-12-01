@@ -1,9 +1,6 @@
-from flask import jsonify, app, Blueprint
+from flask import Blueprint, jsonify
 
-from Benchmark_Deploy_Tool.deploy_fabric import ssh_run_command, run_fabric
-from copilotFabric.server.api import ssh_client, mysql_connection, config_parameters
 from copilotFabric.server.service.optimize import aspsa_maximize, mopso_maximize
-from copilotFabric.server.service.prediction_model import bpnn_predict_model, baseline_predict_model
 
 data = {
     'peer_nodes_count': 2,

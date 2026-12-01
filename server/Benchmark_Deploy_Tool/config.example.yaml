@@ -91,3 +91,17 @@ ConfigPath:
   Peer: '/home/<user>/Project/Blockchain/fabric-samples/test-network/compose/docker/peercfg/core.yaml'
   BftConfigtx: '/home/<user>/Project/Blockchain/fabric-samples/test-network/bft-config/configtx.yaml'
   ConnectionOrg1: "/home/<user>/Project/Blockchain/fabric-samples/test-network/organizations/peerOrganizations/org1.example.com/connection-org1.yaml"
+MinIO:
+  Endpoint: "<minio-endpoint>"
+  AccessKey: "<minio-access-key>"
+  SecretKey: "<minio-secret-key>"
+  Secure: false
+Nacos:
+  ServerAddress: "<nacos-address>"
+  Namespace: "<nacos-namespace>"
+Logging:
+  Dir: "./logs"
+Models:
+  Dir: "./models"
+Run:
+  Mode: "real"

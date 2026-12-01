@@ -1,7 +1,7 @@
 import argparse
 
-from Model.data.performance_analyze import get_dataset_lasso
-from Model.initialize import read_yaml_config, mysql_connect
+from model.data.performance_analyze import get_dataset_lasso
+from model.initialize import read_yaml_config, mysql_connect
 from copilotFabric.server.service.prediction_model import bpnn_predict_model, baseline_predict_model
 
 

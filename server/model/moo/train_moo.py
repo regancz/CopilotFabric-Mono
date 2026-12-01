@@ -4,12 +4,12 @@ import pandas as pd
 import torch
 from torch import optim, nn
 
-from model.prediction import engine
+from model.prediction import get_engine
 from model.prediction.mutil_layer_prediction_model import train_model_for_sampling, RegressionModel
 
 
 def main():
-    df = pd.read_sql('dataset', con=engine)
+    df = pd.read_sql('dataset', con=get_engine())
     # ['create', 'modify', 'query', 'open', 'query', 'transfer']
     payload_function = 'open'
     df = df[df['bench_config'].isin([payload_function])]
@@ -19,7 +19,7 @@ def main():
 
 
 def bpnn_predict_model():
-    df = pd.read_sql('dataset', con=engine)
+    df = pd.read_sql('dataset', con=get_engine())
     df = df[df['error_rate'] <= 10]
     # ['create', 'modify', 'query', 'open', 'query', 'transfer']
     payload_function = 'open'

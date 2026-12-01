@@ -6,7 +6,7 @@ from pymoo.operators.sampling.rnd import FloatRandomSampling
 from pymoo.optimize import minimize
 from pymoo.termination import get_termination
 
-from copilotFabric.server.service import logger
+from copilotFabric.server.service import get_logger
 from model.mopso import p_objective
 from model.mopso.Mopso import Mopso
 from model.aspsa.optimizer import spsa_maximize_optimize, get_hlf_boundary_2metirc
@@ -28,8 +28,8 @@ def aspsa_maximize():
             'Lower'].values,
         high=boundary[
             'Upper'].values)
-    logger.info("aspsa_optimize best_params:", best_params_optimize)
-    logger.info("aspsa_optimize metric:", best_objective_optimize)
+    get_logger().info(f"aspsa_optimize best_params: {best_params_optimize}")
+    get_logger().info(f"aspsa_optimize metric: {best_objective_optimize}")
 
 
 def moaspsa_minimize():
@@ -54,7 +54,7 @@ def moaspsa_minimize():
 
 
 def mopso_maximize():
-    logger.info("start to execute mopso job")
+    get_logger().info("start to execute mopso job")
     particals = 200
     cycle_ = 10
     mesh_div = 10
@@ -64,11 +64,11 @@ def mopso_maximize():
     min_ = boundary['Lower'].values
     mopso_ = Mopso(particals, max_, min_, thresh, mesh_div)
     pareto_in, pareto_fitness = mopso_.done(cycle_)
-    logger.info("mopso job finish")
+    get_logger().info("mopso job finish")
     data = {}
     for name, row in zip(boundary['Name'], np.round(pareto_in)[:, -1]):
         data[name] = row.tolist()
     # with open('./output.yaml', 'w') as yaml_file:
     #     yaml.dump(data, yaml_file, default_flow_style=False)
-    logger.info("upload to nacos")
+    get_logger().info("upload to nacos")
     return data

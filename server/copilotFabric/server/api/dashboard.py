@@ -1,7 +1,4 @@
-from flask import jsonify, app, Blueprint
-
-from Benchmark_Deploy_Tool.deploy_fabric import ssh_run_command
-from copilotFabric.server.api import ssh_client
+from flask import Blueprint, jsonify
 
 data = {
     'peer_nodes_count': 4,

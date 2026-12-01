@@ -9,6 +9,15 @@ import numpy as np
 from Benchmark_Deploy_Tool.config import modify_connection_yaml, get_config, modify_param_yaml
 from Benchmark_Deploy_Tool.deploy_fabric import deploy_fabric_and_log, run_caliper_and_log, mv_report_and_log
 from Benchmark_Deploy_Tool.storage import insert_config_to_database, get_metrics, query_metric_by_performance_id
+from copilotFabric.server.config import load_config
+
+
+def _models_dir():
+    return load_config().get("Models", {}).get("Dir", "./models")
+
+
+def _log_dir():
+    return load_config().get("Logging", {}).get("Dir", "./logs")
 
 
 class L2Loss(object):
@@ -32,7 +41,7 @@ def evacuate_fabric(input_param):
     model_name = 'SVR'
     # 'throughput', 'avg_latency', 'disc_write'
     for target_col in ['throughput']:
-        model = joblib.load(f'../traditional_model/{model_name}/{target_col}_{payload_function}_2metric_best_model.pkl')
+        model = joblib.load(f'{_models_dir()}/traditional_model/{model_name}/{target_col}_{payload_function}_2metric_best_model.pkl')
         output = model.predict(input_param)
     return output
 
@@ -45,7 +54,7 @@ def evacuate_fabric_latency(input_param):
     model_name = 'KNeighbors'
     # 'throughput', 'avg_latency', 'disc_write'
     for target_col in ['avg_latency']:
-        model = joblib.load(f'../traditional_model/{model_name}/{target_col}_{payload_function}_2metric_best_model.pkl')
+        model = joblib.load(f'{_models_dir()}/traditional_model/{model_name}/{target_col}_{payload_function}_2metric_best_model.pkl')
         output = model.predict(input_param)
     return output
 
@@ -58,7 +67,7 @@ def evacuate_fabric_disc_write(input_param):
     model_name = 'KNeighbors'
     # 'throughput', 'avg_latency', 'disc_write'
     for target_col in ['disc_write']:
-        model = joblib.load(f'../traditional_model/{model_name}/{target_col}_{payload_function}_2metric_best_model.pkl')
+        model = joblib.load(f'{_models_dir()}/traditional_model/{model_name}/{target_col}_{payload_function}_2metric_best_model.pkl')
         output = model.predict(input_param)
     return output
 
@@ -74,21 +83,21 @@ def evacuate_fabric_metric_prediction_model(input_param, rho):
     model_name = random.choice(['svr'])
     # 'throughput', 'avg_latency', 'disc_write'
     # for target_col in ['disc_write']:
-    model_throughput = joblib.load(f'Model/model_dict/{model_name}/{cc_name}_throughput_2metric_model.pkl')
+    model_throughput = joblib.load(f'{_models_dir()}/model_dict/{model_name}/{cc_name}_throughput_2metric_model.pkl')
     throughput = model_throughput.predict(input_param)
     # print(model_name)
-    # model_error_rate = joblib.load(f'Model/model_dict/{model_name}/{cc_name}_error_rate_2metric_model.pkl')
+    # model_error_rate = joblib.load(f'{_models_dir()}/model_dict/{model_name}/{cc_name}_error_rate_2metric_model.pkl')
     # error_rate = model_error_rate.predict(input_param)
     # fail = 0
-    model_disc_write = joblib.load(f'Model/model_dict/{model_name}/{cc_name}_disc_write_2metric_model.pkl')
+    model_disc_write = joblib.load(f'{_models_dir()}/model_dict/{model_name}/{cc_name}_disc_write_2metric_model.pkl')
     disc_write = model_disc_write.predict(input_param)
 
-    model_avg_latency = joblib.load(f'Model/model_dict/{model_name}/{cc_name}_avg_latency_2metric_model.pkl')
+    model_avg_latency = joblib.load(f'{_models_dir()}/model_dict/{model_name}/{cc_name}_avg_latency_2metric_model.pkl')
     avg_latency = model_avg_latency.predict(input_param)
 
     timestamp = datetime.datetime.now().strftime("%Y-%m-%d")
     log_prefix = 'spsa'
-    log_file = f"Model/log/spsa/{log_prefix}_{timestamp}.log"
+    log_file = f"{_log_dir()}/spsa/{log_prefix}_{timestamp}.log"
 
     logger = logging.getLogger(f'{log_prefix}_logger')
     logger.setLevel(logging.INFO)

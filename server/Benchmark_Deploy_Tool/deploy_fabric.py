@@ -1,5 +1,6 @@
 import datetime
 import logging
+import os
 import re
 import uuid
 
@@ -10,11 +11,14 @@ from Benchmark_Deploy_Tool.config import modify_connection_yaml, get_config, mod
 from Benchmark_Deploy_Tool.helper import convert_to_number
 from Benchmark_Deploy_Tool.initialize import read_yaml_config
 from Benchmark_Deploy_Tool.storage import insert_config_to_database, get_metrics
+from copilotFabric.server.config import load_config
 
 
 def run_command_and_log(ssh_client, commands, log_prefix):
     timestamp = datetime.datetime.now().strftime("%Y-%m-%d_%H-%M-%S")
-    log_file = f"./logs/{log_prefix}_{timestamp}.log"
+    log_dir = load_config().get("Logging", {}).get("Dir", "./logs")
+    os.makedirs(log_dir, exist_ok=True)
+    log_file = f"{log_dir}/{log_prefix}_{timestamp}.log"
     logger = logging.getLogger(f'{log_prefix}_logger')
     logger.setLevel(logging.INFO)
     file_handler = logging.FileHandler(log_file, encoding='utf-8')

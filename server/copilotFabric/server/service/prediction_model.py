@@ -13,13 +13,18 @@ from sklearn.svm import SVR
 from torch import optim, nn
 from xgboost import XGBRegressor
 
-from Model.prediction.mutil_layer_prediction_model import RegressionModel
-from copilotFabric.server.api import engine
-from copilotFabric.server.service import logger, minio_client, model_config
+from model.prediction.mutil_layer_prediction_model import RegressionModel
+from copilotFabric.server.api import get_engine
+from copilotFabric.server.config import load_config
+from copilotFabric.server.service import get_logger, get_minio_client, get_model_config
+
+
+def _models_dir():
+    return load_config().get("Models", {}).get("Dir", "./models")
 
 
 def bpnn_predict_model():
-    df = pd.read_sql(model_config['prediction']['bpnn']['table'], con=engine)
+    df = pd.read_sql(get_model_config()['prediction']['bpnn']['table'], con=get_engine())
     for payload_method in ['create', 'modify', 'open', 'query', 'transfer']:
         for target_col in ['throughput', 'avg_latency', 'disc_write']:
             df_curr = df[df['bench_config'].isin([payload_method])]
@@ -71,32 +76,32 @@ def bpnn_predict_model():
                 last_loss = loss.item()
                 if repeat_times == 5:
                     torch.save(model.state_dict(),
-                               f'Model/model_dict/bpnn/bpnn_{payload_method}_{target_col}.pth')
-                    minio_client.upload_snowball_objects(
+                               f'{_models_dir()}/model_dict/bpnn/bpnn_{payload_method}_{target_col}.pth')
+                    get_minio_client().upload_snowball_objects(
                         "copilotfabric",
                         [
                             SnowballObject(f"/model_dict/bpnn/bpnn_{payload_method}_{target_col}",
-                                           filename=f'Model/model_dict/bpnn/bpnn_{payload_method}_{target_col}.pth'),
+                                           filename=f'{_models_dir()}/model_dict/bpnn/bpnn_{payload_method}_{target_col}.pth'),
                         ],
                     )
                     break
             torch.save(model.state_dict(),
-                       f'Model/model_dict/bpnn/bpnn_{payload_method}_{target_col}.pth')
-            minio_client.upload_snowball_objects(
+                       f'{_models_dir()}/model_dict/bpnn/bpnn_{payload_method}_{target_col}.pth')
+            get_minio_client().upload_snowball_objects(
                 "copilotfabric",
                 [
                     SnowballObject(f"/model_dict/bpnn/bpnn_{payload_method}_{target_col}",
-                                   filename=f'Model/model_dict/bpnn/bpnn_{payload_method}_{target_col}.pth'),
+                                   filename=f'{_models_dir()}/model_dict/bpnn/bpnn_{payload_method}_{target_col}.pth'),
                 ],
             )
             end_time = time.time()
             elapsed_time = end_time - start_time
-            logger.info(f"bpnn Model Train Time: {elapsed_time} Loss: {last_loss}")
+            get_logger().info(f"bpnn Model Train Time: {elapsed_time} Loss: {last_loss}")
 
 
 def baseline_predict_model():
     for payload_function in ['create', 'modify', 'query', 'open', 'query', 'transfer']:
-        df = pd.read_sql(model_config['prediction']['bpnn']['table'], con=engine)
+        df = pd.read_sql(get_model_config()['prediction']['bpnn']['table'], con=get_engine())
         df = df.head(100)
         df = df[df['bench_config'].isin([payload_function])]
         peer_config = df[
@@ -168,14 +173,14 @@ def baseline_predict_model():
                 best_model = grid.best_estimator_
                 predictions = best_model.predict(X_test_scaled)
                 joblib.dump(best_model,
-                            f'Model/model_dict/{name}/{name}_{payload_function}_{target_col}.pkl')
+                            f'{_models_dir()}/model_dict/{name}/{name}_{payload_function}_{target_col}.pkl')
                 mae = mean_absolute_error(y_test, predictions)
-                logger.info(f"Model: {name} Metric: {target_col} Best parameters: {best_params} MAE: {mae}")
+                get_logger().info(f"Model: {name} Metric: {target_col} Best parameters: {best_params} MAE: {mae}")
                 print(f"Model: {name} Metric: {target_col} Best parameters: {best_params} MAE: {mae}")
-                minio_client.upload_snowball_objects(
+                get_minio_client().upload_snowball_objects(
                     "copilotfabric",
                     [
                         SnowballObject(f"/model_dict/{name}/{name}_{payload_function}_{target_col}",
-                                       filename=f'Model/model_dict/{name}/{name}_{payload_function}_{target_col}.pkl')
+                                       filename=f'{_models_dir()}/model_dict/{name}/{name}_{payload_function}_{target_col}.pkl')
                     ],
                 )

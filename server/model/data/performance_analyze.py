@@ -2,7 +2,7 @@ import numpy as np
 import pandas as pd
 from matplotlib import pyplot as plt
 
-from Model.data import param_identification
+from model.data import param_identification
 
 
 def plot_error_rate_vs_tps(mysql_connect):

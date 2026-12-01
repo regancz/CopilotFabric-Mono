@@ -2,11 +2,11 @@ import pandas as pd
 from matplotlib import pyplot as plt
 import seaborn as sns
 
-from model.prediction import engine
+from model.prediction import get_engine
 
 
 def main():
-    df = pd.read_sql('dataset', con=engine)
+    df = pd.read_sql('dataset', con=get_engine())
     df = df[df['error_rate'] <= 50]
     cc_df = df[df['bench_config'].isin(['query'])]
     # df = df.drop(columns=['id', 'performance_id', 'config_id', 'stage', 'config_id',
@@ -56,7 +56,7 @@ def main():
 
 
 def main1():
-    df = pd.read_sql('dataset', con=engine)
+    df = pd.read_sql('dataset', con=get_engine())
     df = df[df['error_rate'] <= 50]
     # 'create', 'modify', 'open', 'query', 'transfer'
     cc_df = df[df['bench_config'].isin(['create'])]
